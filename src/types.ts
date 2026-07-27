@@ -27,11 +27,19 @@ export interface MusicTrack {
   artist: string
   durationLabel: string
   mood: string
-  /** Built-in procedural demo, or uploaded file */
-  kind: 'demo' | 'upload'
+  /** Built-in procedural demo, uploaded file, or Spotify */
+  kind: 'demo' | 'upload' | 'spotify'
   url?: string
   file?: File
   demoPattern?: DemoBeatPattern
+  /** Spotify track id */
+  spotifyId?: string
+  /** Cover art */
+  imageUrl?: string
+  /** ISRC for preview fallback */
+  isrc?: string
+  /** Spotify preview_url when available */
+  spotifyPreviewUrl?: string | null
 }
 
 export interface DemoBeatPattern {

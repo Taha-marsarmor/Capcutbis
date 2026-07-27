@@ -69,7 +69,9 @@ export function Studio({ onBack }: StudioProps) {
         setAnalysis(result.analysis)
         setAudioUrl(result.audioUrl)
         setStatus(
-          `${Math.round(result.analysis.bpm)} BPM · ${result.analysis.beats.length} beats détectés`,
+          `${Math.round(result.analysis.bpm)} BPM · ${result.analysis.beats.length} beats détectés${
+            result.previewSource ? ` · aperçu ${result.previewSource}` : ''
+          }`,
         )
       } catch (e) {
         if (!cancelled) {

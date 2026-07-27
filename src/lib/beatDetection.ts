@@ -1,3 +1,4 @@
+import { resolvePreviewUrl } from './spotify/preview'
 import type { BeatAnalysis, BeatMarker, DemoBeatPattern, MusicTrack } from '../types'
 
 function mean(values: number[]): number {
@@ -223,10 +224,28 @@ export async function createDemoAudio(
 export async function loadAndAnalyzeTrack(
   track: MusicTrack,
   audioContext: AudioContext,
-): Promise<{ analysis: BeatAnalysis; audioUrl: string; buffer: AudioBuffer }> {
+): Promise<{ analysis: BeatAnalysis; audioUrl: string; buffer: AudioBuffer; previewSource?: string }> {
   if (track.kind === 'demo' && track.demoPattern) {
     const demo = await createDemoAudio(track.demoPattern, audioContext)
     return { analysis: demo.analysis, audioUrl: demo.blobUrl, buffer: demo.buffer }
+  }
+
+  if (track.kind === 'spotify') {
+    const preview = await resolvePreviewUrl({
+      spotifyPreviewUrl: track.spotifyPreviewUrl,
+      isrc: track.isrc,
+      title: track.name,
+      artist: track.artist,
+    })
+    const arrayBuffer = await (await fetch(preview.proxiedUrl)).arrayBuffer()
+    const buffer = await audioContext.decodeAudioData(arrayBuffer.slice(0))
+    const analysis = analyzeBeatsFromBuffer(buffer)
+    return {
+      analysis,
+      audioUrl: preview.proxiedUrl,
+      buffer,
+      previewSource: preview.source,
+    }
   }
 
   const file = track.file
